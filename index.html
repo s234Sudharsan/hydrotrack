@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HydroTrack — Smart Hydration & Activity Monitor</title>
+
+  <!-- PWA & Mobile Home Screen Meta Tags -->
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HydroTrack" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="100% free, offline-ready water, multi-drink, and sports hydration monitor." />
+
+  <!-- Embedded SVG App Icon (Works 100% Offline) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 96c0 0-120 132-120 220a120 120 0 0 0 240 0c0-88-120-220-120-220z' fill='%23ffffff'/%3E%3Cpath d='M204 308a56 56 0 0 0 42 54' fill='none' stroke='%230ea5e9' stroke-width='18' stroke-linecap='round' opacity='0.45'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 96c0 0-120 132-120 220a120 120 0 0 0 240 0c0-88-120-220-120-220z' fill='%23ffffff'/%3E%3Cpath d='M204 308a56 56 0 0 0 42 54' fill='none' stroke='%230ea5e9' stroke-width='18' stroke-linecap='round' opacity='0.45'/%3E%3C/svg%3E" />
+  <!-- Dynamic Blob Manifest Link (Populated via JS with 512x512 PNG icon) -->
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Self-Contained Styles (Zero External CDN Dependencies) -->
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.88);
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --ocean-50: #f0f9ff;
+      --ocean-100: #e0f2fe;
+      --ocean-200: #bae6fd;
+      --ocean-400: #38bdf8;
+      --ocean-500: #0ea5e9;
+      --ocean-600: #0284c7;
+      --ocean-700: #0369a1;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-700: #b45309;
+      --rose-50: #fff1f2;
+      --rose-200: #fecdd3;
+      --rose-600: #e11d48;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(14, 165, 233, 0.14);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --radius-2xl: 26px;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #020617;
+      --bg-card: #0f172a;
+      --bg-muted: #1e293b;
+      --bg-header: rgba(15, 23, 42, 0.88);
+      --border-color: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --ocean-50: rgba(14, 165, 233, 0.14);
+      --ocean-100: rgba(14, 165, 233, 0.22);
+      --ocean-200: rgba(56, 189, 248, 0.3);
+      --ocean-700: #7dd3fc;
+      --emerald-50: rgba(16, 185, 129, 0.14);
+      --emerald-100: rgba(16, 185, 129, 0.22);
+      --emerald-200: rgba(16, 185, 129, 0.35);
+      --emerald-700: #6ee7b7;
+      --amber-50: rgba(245, 158, 11, 0.14);
+      --amber-200: rgba(245, 158, 11, 0.35);
+      --amber-700: #fcd34d;
+      --rose-50: rgba(244, 63, 94, 0.14);
+      --rose-200: rgba(244, 63, 94, 0.35);
+      --rose-600: #fb7185;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.45;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 40px; }
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #0284c7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme="dark"] .brand-title {
+      background: linear-gradient(90deg, #38bdf8, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot.online { background: #10b981; }
+    .status-dot.offline { background: #f59e0b; }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-btn {
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover { color: var(--text-main); }
+    .nav-btn.active {
+      background: var(--bg-card);
+      color: var(--ocean-600);
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .nav-btn.active { color: var(--ocean-400); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      color: var(--amber-700);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .install-header-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
+    }
+    .install-header-btn.visible { display: inline-flex; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: transform 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .section-head {
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title { font-size: 1.25rem; font-weight: 800; }
+    .section-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 900px) {
+      .dash-grid { grid-template-columns: 7fr 5fr; }
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 820px) {
+      .two-col-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stats-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stat-unit { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+
+    .text-ocean { color: var(--ocean-600); }
+    [data-theme="dark"] .text-ocean { color: var(--ocean-400); }
+    .text-emerald { color: var(--emerald-600); }
+    [data-theme="dark"] .text-emerald { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-600); }
+
+    /* Progress Ring */
+    .ring-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ring-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--ocean-100);
+      color: var(--ocean-700);
+    }
+    .badge.success {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .ring-svg { width: 100%; height: 100%; }
+    .ring-track { stroke: var(--bg-muted); }
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-pct {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .ring-ml { font-size: 14px; font-weight: 700; margin-top: 6px; }
+    .ring-rem { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Quick Add Buttons */
+    .quick-add-wrap { width: 100%; margin-top: 18px; }
+    .quick-add-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn-quick {
+      padding: 12px 8px;
+      border-radius: 16px;
+      background: var(--ocean-50);
+      border: 1px solid var(--ocean-200);
+      color: var(--ocean-700);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .btn-quick:active { transform: scale(0.95); }
+
+    .btn-quick.primary {
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+    }
+
+    /* Variety Shortcuts */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .shortcut-btn {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.14s ease;
+    }
+    .shortcut-btn:hover { border-color: var(--ocean-400); }
+    .shortcut-btn:active { transform: scale(0.97); }
+    .shortcut-btn.sport {
+      background: var(--emerald-50);
+      border-color: var(--emerald-200);
+    }
+
+    /* Drinks Grid */
+    .drinks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 600px) { .drinks-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 860px) { .drinks-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .drink-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.14s ease;
+    }
+    .drink-card:hover { border-color: var(--ocean-400); }
+    .drink-card:active { transform: scale(0.97); }
+
+    .drink-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .drink-pct {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--ocean-50);
+      color: var(--ocean-700);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.14s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+    .btn-dark {
+      background: var(--text-main);
+      color: var(--bg-card);
+    }
+    .btn-muted {
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    .btn-danger {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border: 1px solid var(--rose-200);
+    }
+    .btn-full { width: 100%; }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus { border-color: var(--ocean-500); }
+
+    /* Activity Presets & Intensity */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 540px) { .activity-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .act-pill {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .act-pill.active {
+      background: var(--emerald-50);
+      border-color: var(--emerald-500);
+      color: var(--emerald-700);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--emerald-600);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .preview-box.ocean {
+      background: var(--ocean-50);
+      border: 1px solid var(--ocean-200);
+    }
+    .preview-box.emerald {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-200);
+    }
+
+    /* 7-Day Chart */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 190px;
+      padding-top: 12px;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar-bg {
+      width: 100%;
+      max-width: 36px;
+      height: 124px;
+      background: var(--bg-muted);
+      border-radius: 10px;
+      padding: 3px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .chart-bar-fill {
+      width: 100%;
+      border-radius: 7px;
+      background: linear-gradient(to top, #0284c7, #38bdf8);
+      transition: height 0.5s ease;
+    }
+    .chart-bar-fill.goal-met {
+      background: linear-gradient(to top, #059669, #34d399);
+    }
+
+    /* Breakdown Bars */
+    .breakdown-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .breakdown-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+      border-radius: 999px;
+    }
+
+    /* Timeline List Items */
+    .log-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .log-item.activity {
+      background: var(--emerald-50);
+      border-color: var(--emerald-200);
+    }
+
+    .del-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+    .del-btn:hover { opacity: 1; background: var(--rose-50); }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    @media (min-width: 768px) { .mobile-nav { display: none; } }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .mobile-nav-btn.active {
+      background: var(--ocean-50);
+      color: var(--ocean-600);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .mobile-nav-btn.active { color: var(--ocean-400); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Reminder Banner & Toast */
+    .reminder-banner {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reminder-banner.open { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      right: 16px;
+      z-index: 60;
+      background: var(--text-main);
+      color: var(--bg-card);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    @media (min-width: 768px) { .toast { bottom: 24px; right: 24px; } }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Sync Pill & Toggle Switch */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .sync-pill.synced { background: var(--emerald-50); border-color: var(--emerald-200); color: var(--emerald-700); }
+    .sync-pill.syncing { background: var(--ocean-50); border-color: var(--ocean-200); color: var(--ocean-700); }
+    .sync-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-color);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--ocean-500); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+    }
+    .textarea:focus { border-color: var(--ocean-500); }
+
+    /* Utility spacing */
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-gap { display: flex; align-items: center; gap: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">HydroTrack</div>
+          <div class="brand-sub">
+            <span id="headerDate">Today</span>
+            <span>•</span>
+            <span id="netStatusWrap" class="row-gap" style="gap:4px;">
+              <span id="netDot" class="status-dot online"></span>
+              <span id="netLabel">Online</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active">Dashboard</button>
+        <button onclick="switchTab('drinks')" data-tab="drinks" class="nav-btn">Drinks & Food</button>
+        <button onclick="switchTab('activities')" data-tab="activities" class="nav-btn">Sports</button>
+        <button onclick="switchTab('reminders')" data-tab="reminders" class="nav-btn">Reminders</button>
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn">Timeline</button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn">Settings</button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="header-actions">
+        <button id="headerSyncPill" onclick="switchTab('settings')" class="sync-pill" title="Cloud Sync & Account">
+          <span id="headerSyncIcon">☁️</span>
+          <span id="headerSyncText">Local</span>
+        </button>
+        <button onclick="switchTab('reminders')" aria-label="Hydration Reminders" class="icon-btn" title="Hydration Reminders">
+          <span>🔔</span>
+        </button>
+        <button id="headerInstallBtn" onclick="triggerPWAInstall()" class="install-header-btn" title="Install HydroTrack App">
+          <span>📲</span><span>Install</span>
+        </button>
+        <div class="streak-pill" title="Daily Goal Streak">
+          <span>🔥</span>
+          <span id="streakCount">0</span>
+        </div>
+        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="icon-btn">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- In-App Reminder Banner -->
+  <div id="reminderBanner" class="reminder-banner" role="alert">
+    <div class="row-gap" style="gap:10px;">
+      <span style="font-size:22px;">💧</span>
+      <div>
+        <div id="reminderBannerTitle" style="font-weight:800;font-size:13px;">Time to Hydrate!</div>
+        <div id="reminderBannerSub" style="font-size:11px;opacity:0.9;">Take a few sips of water to stay on track.</div>
+      </div>
+    </div>
+    <div class="row-gap" style="flex-wrap:wrap;justify-content:flex-end;">
+      <button onclick="quickAddWater(250); dismissReminder();" style="background:#fff;color:#0369a1;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;">+250ml</button>
+      <button onclick="snoozeReminder(10)" style="background:rgba(255,255,255,0.2);color:#fff;padding:6px 9px;border-radius:10px;font-size:11px;font-weight:700;">Snooze 10m</button>
+      <button onclick="dismissReminder()" style="color:#fff;padding:4px 6px;font-size:15px;">✕</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Logged!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section active">
+      <div class="dash-grid">
+
+        <!-- Circular Progress Card -->
+        <div class="card ring-card">
+          <div class="ring-top">
+            <div>
+              <h2 style="font-size:1.05rem;font-weight:800;">Today's Hydration</h2>
+              <p style="font-size:12px;color:var(--text-muted);">Effective water vs. dynamic daily goal</p>
+            </div>
+            <span id="goalStatusBadge" class="badge">Keep Hydrating</span>
+          </div>
+
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 220 220">
+              <defs>
+                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#0ea5e9" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+              <circle cx="110" cy="110" r="92" fill="none" stroke-width="18" class="ring-track" />
+              <circle id="progressRing" cx="110" cy="110" r="92" fill="none" stroke="url(#oceanGrad)" stroke-width="18" stroke-linecap="round" class="progress-ring__circle" stroke-dasharray="578.05" stroke-dashoffset="578.05" />
+            </svg>
+            <div class="ring-center">
+              <span id="dashPercent" class="ring-pct text-ocean">0%</span>
+              <span class="ring-ml"><span id="dashEffective">0</span> <span style="color:var(--text-subtle);font-weight:500;">/ <span id="dashTotalGoal">2500</span> ml</span></span>
+              <span id="dashRemainingText" class="ring-rem">2500 ml remaining</span>
+            </div>
+          </div>
+
+          <div class="quick-add-wrap">
+            <div class="quick-add-label">Quick Add Plain Water (100%)</div>
+            <div class="quick-add-grid">
+              <button onclick="quickAddWater(150)" class="btn-quick"><span>🥤</span><span>+150 ml</span></button>
+              <button onclick="quickAddWater(250)" class="btn-quick primary"><span>💧</span><span>+250 ml</span></button>
+              <button onclick="quickAddWater(500)" class="btn-quick"><span>🍶</span><span>+500 ml</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Stats & Shortcuts -->
+        <div class="stack-md">
+          <div class="stats-2x2">
+            <div class="stat-card">
+              <div class="stat-label"><span>🎯</span> Base Goal</div>
+              <div class="stat-value"><span id="statBaseGoal">2500</span> <span class="stat-unit">ml</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label text-emerald"><span>⚡</span> Activity Bonus</div>
+              <div class="stat-value text-emerald">+<span id="statActivityBonus">0</span> <span class="stat-unit">ml</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label text-ocean"><span>💧</span> Effective Water</div>
+              <div class="stat-value text-ocean"><span id="statEffective">0</span> <span class="stat-unit">ml</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>⏳</span> Remaining</div>
+              <div class="stat-value"><span id="statRemaining">2500</span> <span class="stat-unit">ml</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <h3 style="font-size:14px;font-weight:800;">Quick Log Variety</h3>
+              <div class="shortcut-grid">
+                <button onclick="openDrinkModal('coconut')" class="shortcut-btn">
+                  <span style="font-size:22px;">🥥</span>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;">Coconut Water</div>
+                    <div style="font-size:11px;font-weight:600;" class="text-ocean">95% water</div>
+                  </div>
+                </button>
+                <button onclick="openDrinkModal('watermelon')" class="shortcut-btn">
+                  <span style="font-size:22px;">🍉</span>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;">Watermelon</div>
+                    <div style="font-size:11px;font-weight:600;" class="text-ocean">92% water</div>
+                  </div>
+                </button>
+                <button onclick="openDrinkModal('coffee')" class="shortcut-btn">
+                  <span style="font-size:22px;">☕</span>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;">Coffee</div>
+                    <div style="font-size:11px;font-weight:600;color:var(--amber-700);">85% water</div>
+                  </div>
+                </button>
+                <button onclick="switchTab('activities')" class="shortcut-btn sport">
+                  <span style="font-size:22px;">🏃</span>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;" class="text-emerald">Log Sport</div>
+                    <div style="font-size:11px;font-weight:600;" class="text-emerald">Adjust goal</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="row-between" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-color);font-size:12px;color:var(--text-muted);">
+              <button onclick="switchTab('reminders')" style="font-size:12px;color:var(--text-muted);font-weight:600;" id="reminderStatusText">🔔 Reminders: Configure</button>
+              <button onclick="switchTab('drinks')" class="text-ocean" style="font-weight:700;font-size:12px;">All 10+ Drinks →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DRINKS & HYDRATING FOODS ==================== -->
+    <section id="tab-drinks" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Drinks & Hydrating Foods</h2>
+          <p class="section-sub">Select an item to log. Effective water content is calculated automatically.</p>
+        </div>
+        <button onclick="openCustomDrinkModal()" class="btn btn-primary">
+          <span>➕</span> Add Custom Drink/Food
+        </button>
+      </div>
+      <div id="drinksGrid" class="drinks-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: SPORTS & ACTIVITIES ==================== -->
+    <section id="tab-activities" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Sports & Activities</h2>
+          <p class="section-sub">Log workouts, sports, or hot weather to automatically increase your daily hydration goal.</p>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card stack-md">
+          <div>
+            <label class="field-label">Choose Activity</label>
+            <div id="activityPresetGrid" class="activity-grid"></div>
+          </div>
+
+          <div id="customActivityNameWrap" class="hidden">
+            <label for="customActivityName" class="field-label">Custom Activity Name</label>
+            <input type="text" id="customActivityName" class="input" placeholder="e.g., Hiking, Tennis, Gardening" />
+          </div>
+
+          <div class="two-col-grid">
+            <div>
+              <label for="activityDuration" class="field-label">Duration (minutes)</label>
+              <input type="number" id="activityDuration" class="input" min="5" max="480" value="30" oninput="updateActivityPreview()" />
+            </div>
+            <div>
+              <label class="field-label">Intensity</label>
+              <div class="seg-control">
+                <button type="button" onclick="setActivityIntensity('low')" data-intensity="low" class="seg-btn">Low</button>
+                <button type="button" onclick="setActivityIntensity('moderate')" data-intensity="moderate" class="seg-btn active">Moderate</button>
+                <button type="button" onclick="setActivityIntensity('high')" data-intensity="high" class="seg-btn">High</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-box emerald">
+            <div>
+              <div style="font-size:12px;font-weight:700;" class="text-emerald">Extra Hydration Needed</div>
+              <div id="activityFormulaHint" style="font-size:11px;color:var(--text-muted);">30 min × 8 ml/min (Moderate)</div>
+            </div>
+            <div style="font-size:1.4rem;font-weight:800;" class="text-emerald">+<span id="activityBonusPreview">240</span> ml</div>
+          </div>
+
+          <button onclick="logActivity()" class="btn btn-emerald btn-full">
+            Log Activity & Update Daily Goal
+          </button>
+        </div>
+
+        <div class="card stack-md">
+          <div class="row-between">
+            <h3 style="font-size:15px;font-weight:800;">Today's Activities</h3>
+            <span class="badge success">+<span id="activitiesTotalBonus">0</span> ml</span>
+          </div>
+          <div id="todayActivitiesList" class="stack-sm" style="max-height:360px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3.5: DUAL REMINDERS ==================== -->
+    <section id="tab-reminders" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Hydration Reminders</h2>
+          <p class="section-sub">Run hourly/custom interval reminders and specific clock-time alarms independently.</p>
+        </div>
+        <div class="row-gap">
+          <button onclick="triggerReminderAlert('Test Reminder', 'Your hydration alert & chime are working!')" class="btn btn-muted">🔔 Test Alert</button>
+        </div>
+      </div>
+
+      <!-- Alert Delivery Controls -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+          <div class="row-gap" style="gap:12px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;">Alert Delivery</div>
+              <div style="font-size:12px;color:var(--text-muted);">Browser notifications + gentle water-drop chime</div>
+            </div>
+          </div>
+          <div class="row-gap" style="flex-wrap:wrap;gap:12px;">
+            <span id="notifStatusBadge" class="badge">Notifications: Default</span>
+            <button id="enableNotifBtn" onclick="requestNotificationPermission()" class="btn btn-primary" style="padding:8px 14px;font-size:12px;">Enable Notifications</button>
+            <label class="row-gap" style="font-size:12px;font-weight:700;cursor:pointer;">
+              <span>🔊 Sound</span>
+              <span class="switch">
+                <input type="checkbox" id="soundToggle" onchange="toggleReminderSound(this.checked)" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- A. Interval Reminders -->
+        <div class="card stack-md">
+          <div class="row-between">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;">⏱️ Interval Reminders</h3>
+              <p style="font-size:12px;color:var(--text-muted);">Remind me every hour or custom interval</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="intervalEnabledToggle" onchange="toggleIntervalReminder(this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div>
+            <label class="field-label">Repeat Every</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <button onclick="setIntervalMinutes(30)" data-int="30" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">30 min</button>
+              <button onclick="setIntervalMinutes(45)" data-int="45" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">45 min</button>
+              <button onclick="setIntervalMinutes(60)" data-int="60" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">1 Hour</button>
+              <button onclick="setIntervalMinutes(90)" data-int="90" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">90 min</button>
+              <button onclick="setIntervalMinutes(120)" data-int="120" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">2 Hours</button>
+              <button onclick="focusCustomInterval()" data-int="custom" class="btn btn-muted int-btn" style="padding:9px 4px;font-size:12px;">Custom</button>
+            </div>
+          </div>
+
+          <div class="row-gap">
+            <div style="flex:1;">
+              <label for="customIntervalInput" class="field-label">Custom Minutes</label>
+              <input type="number" id="customIntervalInput" class="input" min="5" max="480" value="60" onchange="setIntervalMinutes(Number(this.value))" />
+            </div>
+            <div style="flex:1;">
+              <label for="activeStartInput" class="field-label">Active Start</label>
+              <input type="time" id="activeStartInput" class="input" value="07:00" onchange="updateActiveHours()" />
+            </div>
+            <div style="flex:1;">
+              <label for="activeEndInput" class="field-label">Active End</label>
+              <input type="time" id="activeEndInput" class="input" value="22:00" onchange="updateActiveHours()" />
+            </div>
+          </div>
+
+          <div class="preview-box ocean">
+            <div>
+              <div style="font-size:12px;font-weight:700;" class="text-ocean">Next Interval Alert</div>
+              <div id="intervalWindowHint" style="font-size:11px;color:var(--text-muted);">Active between 07:00 – 22:00</div>
+            </div>
+            <div id="nextIntervalCountdown" style="font-size:1.15rem;font-weight:800;" class="text-ocean">Paused</div>
+          </div>
+        </div>
+
+        <!-- B. Specific Scheduled Time Reminders -->
+        <div class="card stack-md">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;">⏰ Specific Time Alarms</h3>
+            <p style="font-size:12px;color:var(--text-muted);">Separate daily reminders at exact clock times</p>
+          </div>
+
+          <div class="row-gap" style="align-items:flex-end;">
+            <div style="width:128px;flex-shrink:0;">
+              <label for="schedTimeInput" class="field-label">Time</label>
+              <input type="time" id="schedTimeInput" class="input" value="10:30" />
+            </div>
+            <div style="flex:1;">
+              <label for="schedLabelInput" class="field-label">Label (Optional)</label>
+              <input type="text" id="schedLabelInput" class="input" placeholder="e.g., Post-lunch water" />
+            </div>
+            <button onclick="addScheduledReminder()" class="btn btn-primary" style="height:44px;">+ Add</button>
+          </div>
+
+          <div id="scheduledRemindersList" class="stack-sm" style="max-height:300px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TIMELINE & INSIGHTS ==================== -->
+    <section id="tab-history" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Timeline & Hydration Insights</h2>
+          <p class="section-sub">Review today's logs, drink breakdown, and your 7-day hydration consistency.</p>
+        </div>
+      </div>
+
+      <div class="dash-grid" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;">7-Day Hydration History</h3>
+              <p style="font-size:12px;color:var(--text-muted);">Effective water consumed vs. daily goal</p>
+            </div>
+            <span style="font-size:12px;font-weight:700;" class="text-ocean">Last 7 Days</span>
+          </div>
+          <div id="sevenDayChart" class="chart-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;">Today's Drink Breakdown</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Effective hydration contributed by each source</p>
+          <div id="drinkBreakdownList" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:14px;">
+          <h3 style="font-size:15px;font-weight:800;">Today's Timeline</h3>
+          <span id="timelineCount" style="font-size:12px;font-weight:600;color:var(--text-muted);">0 entries</span>
+        </div>
+        <div id="timelineList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & PWA OFFLINE ==================== -->
+    <section id="tab-settings" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Settings, Cloud Sync &amp; Offline PWA</h2>
+          <p class="section-sub">Sync across devices with Google Sign-In, personalize your goal, or install offline.</p>
+        </div>
+      </div>
+
+      <!-- Account & Google Cloud Sync Card -->
+      <div class="card stack-md" style="margin-bottom:18px;">
+        <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;">☁️ Google Account &amp; Multi-Device Sync</h3>
+            <p style="font-size:12px;color:var(--text-muted);">Sign in with Google to sync logs, custom drinks, sports &amp; reminders across all devices.</p>
+          </div>
+          <span id="cloudSyncBadge" class="badge">Local Only</span>
+        </div>
+
+        <!-- Signed-Out View -->
+        <div id="authSignedOutBox" class="row-between" style="flex-wrap:wrap;gap:12px;background:var(--bg-muted);padding:14px;border-radius:16px;">
+          <div style="font-size:12px;color:var(--text-muted);">
+            <strong style="color:var(--text-main);">Not signed in.</strong> Data is saved locally on this device.
+          </div>
+          <button id="googleSignInBtn" onclick="signInWithGoogle()" class="btn btn-primary">
+            <span>🔐</span> Sign in with Google
+          </button>
+        </div>
+
+        <!-- Signed-In View -->
+        <div id="authSignedInBox" class="row-between hidden" style="flex-wrap:wrap;gap:12px;background:var(--emerald-50);border:1px solid var(--emerald-200);padding:14px;border-radius:16px;">
+          <div class="row-gap" style="gap:10px;">
+            <img id="userAvatar" src="" alt="" class="sync-avatar" style="width:36px;height:36px;" onerror="this.style.display='none'" />
+            <div>
+              <div id="userName" style="font-size:13px;font-weight:800;">User</div>
+              <div id="userEmail" style="font-size:11px;color:var(--text-muted);">user@gmail.com</div>
+            </div>
+          </div>
+          <div class="row-gap">
+            <button onclick="manualCloudSync()" class="btn btn-muted" style="padding:8px 12px;font-size:12px;">🔄 Sync Now</button>
+            <button onclick="signOutGoogle()" class="btn btn-danger" style="padding:8px 12px;font-size:12px;">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Firebase Config Setup -->
+        <div>
+          <button onclick="toggleFirebaseSetup()" class="btn btn-muted" style="font-size:12px;padding:8px 12px;">
+            ⚙️ Firebase Setup (For Your Own GitHub Pages) ▾
+          </button>
+          <div id="firebaseSetupPanel" class="stack-sm hidden" style="margin-top:12px;padding:14px;border-radius:16px;background:var(--bg-muted);font-size:12px;">
+            <div style="font-weight:800;">4-Step Free Firebase Setup:</div>
+            <ol style="padding-left:18px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
+              <li>Create a free project at <strong>console.firebase.google.com</strong>.</li>
+              <li>Enable <strong>Authentication → Google</strong> &amp; add your GitHub Pages domain to <strong>Authorized domains</strong>.</li>
+              <li>Enable <strong>Firestore Database</strong> (Test mode or user-scoped rules).</li>
+              <li>Register a Web App, copy the <code>firebaseConfig</code> JSON object, and paste it below:</li>
+            </ol>
+            <textarea id="firebaseConfigInput" class="textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <button onclick="saveFirebaseConfig()" class="btn btn-primary" style="font-size:12px;padding:9px 14px;">Save &amp; Connect Firebase</button>
+              <button onclick="clearFirebaseConfig()" class="btn btn-danger" style="font-size:12px;padding:9px 14px;">Clear Config</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export / Import JSON Fallback -->
+        <div class="row-between" style="flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border-color);">
+          <div style="font-size:12px;color:var(--text-muted);">
+            <strong style="color:var(--text-main);">Local Backup:</strong> Transfer data manually via JSON file.
+          </div>
+          <div class="row-gap">
+            <button onclick="exportBackupJSON()" class="btn btn-muted" style="padding:8px 12px;font-size:12px;">⬇️ Export JSON</button>
+            <button onclick="document.getElementById('importFileInput').click()" class="btn btn-muted" style="padding:8px 12px;font-size:12px;">⬆️ Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Smart Goal Calculator -->
+        <div class="card stack-md">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;">Daily Base Goal</h3>
+            <p style="font-size:12px;color:var(--text-muted);">Set manually or calculate from your body weight.</p>
+          </div>
+
+          <div class="preview-box ocean" style="flex-direction:column;align-items:stretch;">
+            <label for="weightInput" style="font-size:12px;font-weight:700;" class="text-ocean">Smart Weight Calculator (35 ml per kg)</label>
+            <div class="row-gap">
+              <input type="number" id="weightInput" class="input" min="20" max="250" placeholder="Weight in kg (e.g., 70)" style="background:var(--bg-card);" />
+              <button onclick="calculateGoalFromWeight()" class="btn btn-primary">Calculate</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="baseGoalInput" class="field-label">Base Daily Goal (ml)</label>
+            <div class="row-gap">
+              <input type="number" id="baseGoalInput" class="input" min="500" max="10000" step="50" />
+              <button onclick="saveBaseGoal()" class="btn btn-dark">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PWA & Offline Mode Card + Reset -->
+        <div class="card stack-md">
+          <div>
+            <div class="row-between">
+              <h3 style="font-size:15px;font-weight:800;">📲 PWA & Offline Mode</h3>
+              <span id="swStatusBadge" class="badge">Not Hosted Yet</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+              HydroTrack is ready to install as an offline home-screen app when hosted over HTTPS.
+            </p>
+          </div>
+
+          <!-- Install App Button (shown when browser fires beforeinstallprompt) -->
+          <div id="settingsInstallBox" class="preview-box ocean hidden">
+            <div>
+              <div style="font-size:13px;font-weight:800;" class="text-ocean">Ready to Install</div>
+              <div style="font-size:11px;color:var(--text-muted);">Add HydroTrack to your Home Screen</div>
+            </div>
+            <button onclick="triggerPWAInstall()" class="btn btn-primary">Install App</button>
+          </div>
+
+          <div class="stack-sm" style="background:var(--bg-muted);padding:14px;border-radius:16px;font-size:12px;">
+            <div style="font-weight:700;">How to enable 100% Offline Home-Screen App:</div>
+            <ol style="padding-left:18px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
+              <li>Rename this file to <strong>index.html</strong>.</li>
+              <li>Click <strong>Download sw.js</strong> below.</li>
+              <li>Upload both <strong>index.html</strong> &amp; <strong>sw.js</strong> to GitHub Pages.</li>
+              <li>Open the URL on your phone &amp; tap <strong>Add to Home Screen</strong>.</li>
+            </ol>
+            <button onclick="downloadServiceWorker()" class="btn btn-primary btn-full" style="margin-top:6px;">
+              ⬇️ Download sw.js (Offline Service Worker)
+            </button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-color);" />
+
+          <div class="row-between">
+            <div>
+              <div style="font-size:14px;font-weight:700;" class="text-rose">Reset Today's Data</div>
+              <div style="font-size:12px;color:var(--text-muted);">Clears today's drinks &amp; activities only.</div>
+            </div>
+            <button onclick="openResetModal()" class="btn btn-danger">Reset Today</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Sticky Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn active">
+      <span style="font-size:18px;">💧</span><span>Home</span>
+    </button>
+    <button onclick="switchTab('drinks')" data-tab="drinks" class="mobile-nav-btn">
+      <span style="font-size:18px;">🍉</span><span>Drinks</span>
+    </button>
+    <button onclick="switchTab('activities')" data-tab="activities" class="mobile-nav-btn">
+      <span style="font-size:18px;">🏃</span><span>Sports</span>
+    </button>
+    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn">
+      <span style="font-size:18px;">📊</span><span>History</span>
+    </button>
+    <button onclick="switchTab('settings')" data-tab="settings" class="mobile-nav-btn">
+      <span style="font-size:18px;">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: LOG DRINK ==================== -->
+  <div id="drinkModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <div class="row-gap" style="gap:10px;">
+          <span id="modalDrinkIcon" style="font-size:30px;">💧</span>
+          <div>
+            <h3 id="modalDrinkName" style="font-size:1.05rem;font-weight:800;">Plain Water</h3>
+            <p style="font-size:12px;font-weight:700;" class="text-ocean"><span id="modalDrinkPct">100</span>% Water Content</p>
+          </div>
+        </div>
+        <button onclick="closeDrinkModal()" class="icon-btn">✕</button>
+      </div>
+
+      <div>
+        <label class="field-label">Serving Size (ml / g)</label>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+          <button onclick="selectServingSize(100)" class="btn btn-muted" style="padding:9px 4px;font-size:12px;">100</button>
+          <button onclick="selectServingSize(200)" class="btn btn-muted" style="padding:9px 4px;font-size:12px;">200</button>
+          <button onclick="selectServingSize(250)" class="btn btn-muted" style="padding:9px 4px;font-size:12px;">250</button>
+          <button onclick="selectServingSize(350)" class="btn btn-muted" style="padding:9px 4px;font-size:12px;">350</button>
+          <button onclick="selectServingSize(500)" class="btn btn-muted" style="padding:9px 4px;font-size:12px;">500</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="modalCustomAmount" class="field-label">Or Enter Custom Amount</label>
+        <input type="number" id="modalCustomAmount" class="input" min="10" max="5000" value="250" oninput="updateDrinkModalPreview()" />
+      </div>
+
+      <div class="preview-box ocean">
+        <span style="font-size:12px;font-weight:700;" class="text-ocean">Effective Water Added</span>
+        <span style="font-size:1.25rem;font-weight:800;" class="text-ocean">+<span id="modalEffectivePreview">250</span> ml</span>
+      </div>
+
+      <button onclick="confirmLogDrink()" class="btn btn-primary btn-full">Add to Today's Hydration</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM DRINK ==================== -->
+  <div id="customDrinkModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 style="font-size:1.05rem;font-weight:800;">Add Custom Drink / Food</h3>
+        <button onclick="closeCustomDrinkModal()" class="icon-btn">✕</button>
+      </div>
+
+      <div>
+        <label for="customDrinkName" class="field-label">Name</label>
+        <input type="text" id="customDrinkName" class="input" placeholder="e.g., Buttermilk, Orange, Smoothie" />
+      </div>
+
+      <div class="stats-2x2">
+        <div>
+          <label for="customDrinkPct" class="field-label">Water Content (%)</label>
+          <input type="number" id="customDrinkPct" class="input" min="10" max="100" value="90" oninput="updateCustomDrinkPreview()" />
+        </div>
+        <div>
+          <label for="customDrinkAmt" class="field-label">Amount (ml / g)</label>
+          <input type="number" id="customDrinkAmt" class="input" min="10" max="5000" value="250" oninput="updateCustomDrinkPreview()" />
+        </div>
+      </div>
+
+      <div class="preview-box ocean">
+        <span style="font-size:12px;font-weight:700;" class="text-ocean">Effective Water</span>
+        <span style="font-size:1.2rem;font-weight:800;" class="text-ocean">+<span id="customDrinkEffective">225</span> ml</span>
+      </div>
+
+      <button onclick="confirmLogCustomDrink()" class="btn btn-primary btn-full">Log Custom Item</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET CONFIRMATION ==================== -->
+  <div id="resetModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:32px;">⚠️</div>
+      <h3 style="font-size:1.1rem;font-weight:800;">Reset Today's Logs?</h3>
+      <p style="font-size:12px;color:var(--text-muted);">This clears all drinks and sports activities logged today. Past history and settings stay safe.</p>
+      <div class="stats-2x2">
+        <button onclick="closeResetModal()" class="btn btn-muted">Cancel</button>
+        <button onclick="confirmResetToday()" class="btn btn-danger" style="background:var(--rose-600);color:#fff;border:none;">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & PRE-LOADED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'hydrotrack_app_data_v1';
+    const FB_CONFIG_KEY = 'hydrotrack_firebase_config_v1';
+
+    const DRINKS_CATALOG = [
+      { id: 'water', name: 'Plain Water', pct: 100, icon: '💧' },
+      { id: 'coconut', name: 'Coconut Water', pct: 95, icon: '🥥' },
+      { id: 'watermelon', name: 'Watermelon', pct: 92, icon: '🍉' },
+      { id: 'cucumber', name: 'Cucumber / Fruit', pct: 95, icon: '🥒' },
+      { id: 'tea', name: 'Green / Herbal Tea', pct: 98, icon: '🍵' },
+      { id: 'coffee', name: 'Coffee', pct: 80, icon: '☕' },
+      { id: 'milk', name: 'Milk', pct: 87, icon: '🥛' },
+      { id: 'juice', name: 'Fresh Juice', pct: 85, icon: '🍊' },
+      { id: 'sports', name: 'Electrolyte Drink', pct: 95, icon: '⚡' },
+      { id: 'soda', name: 'Soda', pct: 88, icon: '🥤' },
+    ];
+
+    const ACTIVITIES_CATALOG = [
+      { id: 'running', name: 'Running', icon: '🏃' },
+      { id: 'cricket', name: 'Cricket', icon: '🏏' },
+      { id: 'football', name: 'Football', icon: '⚽' },
+      { id: 'gym', name: 'Gym / Workout', icon: '🏋️' },
+      { id: 'cycling', name: 'Cycling', icon: '🚴' },
+      { id: 'swimming', name: 'Swimming', icon: '🏊' },
+      { id: 'badminton', name: 'Badminton', icon: '🏸' },
+      { id: 'walking', name: 'Walking', icon: '🚶' },
+      { id: 'yoga', name: 'Yoga', icon: '🧘' },
+      { id: 'hotweather', name: 'Hot Weather', icon: '☀️' },
+      { id: 'custom', name: 'Custom Activity', icon: '✨' },
+    ];
+
+    const INTENSITY_RATES = {
+      low: { label: 'Low', mlPerMin: 5 },
+      moderate: { label: 'Moderate', mlPerMin: 8 },
+      high: { label: 'High', mlPerMin: 12 },
+    };
+
+    // =========================================================================
+    // 2. PWA MANIFEST, ICON GENERATION, INSTALL PROMPT & SERVICE WORKER
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    /**
+     * Renders a crisp 512x512 PNG water-drop icon via offscreen Canvas
+     * and injects a Blob-based Web App Manifest so Android/iOS can install it.
+     */
+    function setupDynamicPWAManifest() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded gradient background
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 512, 512, 112);
+        ctx.fill();
+
+        // White water droplet
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(256, 96);
+        ctx.bezierCurveTo(256, 96, 136, 228, 136, 316);
+        ctx.arc(256, 316, 120, Math.PI, 0, true);
+        ctx.bezierCurveTo(376, 228, 256, 96, 256, 96);
+        ctx.fill();
+
+        // Subtle highlight arc
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.4)';
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(256, 316, 62, Math.PI * 0.65, Math.PI * 0.95);
+        ctx.stroke();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+
+        const manifest = {
+          name: 'HydroTrack — Water & Hydration Monitor',
+          short_name: 'HydroTrack',
+          description: 'Track water, multi-drink hydration, and sports activities 100% offline.',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#0ea5e9',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        document.getElementById('pwaManifestLink').setAttribute('href', manifestUrl);
+      } catch (e) {
+        // Ignore if canvas/roundRect is unavailable
+      }
+    }
+
+    /**
+     * Handles browser install prompt (Chrome/Edge/Android)
+     */
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('headerInstallBtn').classList.add('visible');
+      document.getElementById('settingsInstallBox').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('headerInstallBtn').classList.remove('visible');
+      document.getElementById('settingsInstallBox').classList.add('hidden');
+      showToast('HydroTrack installed on your device!', '🎉');
+    });
+
+    async function triggerPWAInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        document.getElementById('headerInstallBtn').classList.remove('visible');
+        document.getElementById('settingsInstallBox').classList.add('hidden');
+      }
+    }
+
+    /**
+     * Registers ./sw.js automatically when served over HTTPS or localhost.
+     * Silently skips in file:// or sandboxed preview modes.
+     */
+    function registerServiceWorker() {
+      const badge = document.getElementById('swStatusBadge');
+      const isSecureHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+      if ('serviceWorker' in navigator && isSecureHost) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            badge.textContent = 'Offline Active ✓';
+            badge.className = 'badge success';
+          })
+          .catch(() => {
+            badge.textContent = 'Not Hosted Yet';
+            badge.className = 'badge';
+          });
+      } else {
+        badge.textContent = 'Local / Preview Mode';
+        badge.className = 'badge';
+      }
+    }
+
+    /**
+     * Generates and downloads a ready-to-upload cache-first sw.js file
+     */
+    function downloadServiceWorker() {
+      const swCode = `// HydroTrack Offline Service Worker (sw.js)
+const CACHE_NAME = 'hydrotrack-offline-v1';
+const ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      }).catch(() => caches.match('./index.html'));
+    })
+  );
+});
+`;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sw.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sw.js!', '⬇️');
+    }
+
+    /**
+     * Updates Online / Offline status indicator in the header
+     */
+    function updateNetworkStatus() {
+      const dot = document.getElementById('netDot');
+      const label = document.getElementById('netLabel');
+      if (navigator.onLine) {
+        dot.className = 'status-dot online';
+        label.textContent = 'Online';
+      } else {
+        dot.className = 'status-dot offline';
+        label.textContent = 'Offline Ready';
+      }
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const DEFAULT_REMINDERS = {
+      soundEnabled: true,
+      interval: { enabled: false, minutes: 60, start: '07:00', end: '22:00' },
+      scheduled: [
+        { id: 'sch_1', time: '08:00', label: 'Wake up water', enabled: true },
+        { id: 'sch_2', time: '12:30', label: 'Pre-lunch hydration', enabled: true },
+        { id: 'sch_3', time: '16:30', label: 'Afternoon refresh', enabled: true },
+        { id: 'sch_4', time: '20:30', label: 'Evening sip', enabled: false }
+      ]
+    };
+
+    let appState = {
+      updatedAt: 0,
+      settings: { baseGoal: 2500, theme: 'light', reminders: JSON.parse(JSON.stringify(DEFAULT_REMINDERS)) },
+      days: {}
+    };
+
+    let selectedDrinkForModal = null;
+    let selectedActivityId = 'running';
+    let selectedIntensity = 'moderate';
+    let nextIntervalTs = null;
+    let snoozeUntilTs = null;
+    let firedScheduleKeys = {};
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayData() {
+      const key = getTodayKey();
+      if (!appState.days[key]) appState.days[key] = { drinks: [], activities: [] };
+      return appState.days[key];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.days) {
+            appState = parsed;
+            if (!appState.settings.reminders) {
+              appState.settings.reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+      getTodayData();
+    }
+
+    function saveState(skipCloud = false) {
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving localStorage:', err);
+      }
+      if (!skipCloud) pushStateToCloud();
+    }
+
+    // =========================================================================
+    // 3.5 FIREBASE CLOUD SYNC & GOOGLE SIGN-IN (OFFLINE-GRACEFUL)
+    // =========================================================================
+    let fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbUnsub = null;
+    let fbModules = null;
+
+    function updateSyncUI(statusText, mode = 'local') {
+      const pill = document.getElementById('headerSyncPill');
+      const pillText = document.getElementById('headerSyncText');
+      const badge = document.getElementById('cloudSyncBadge');
+      if (pill) {
+        pill.className = `sync-pill ${mode === 'synced' ? 'synced' : mode === 'syncing' ? 'syncing' : ''}`;
+        pillText.textContent = statusText;
+      }
+      if (badge) {
+        badge.textContent = statusText;
+        badge.className = mode === 'synced' ? 'badge success' : 'badge';
+      }
+    }
+
+    function getStoredFirebaseConfig() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          return JSON.parse(__firebase_config);
+        }
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    async function initFirebaseIfConfigured() {
+      const cfg = getStoredFirebaseConfig();
+      const inputEl = document.getElementById('firebaseConfigInput');
+      if (inputEl && cfg) inputEl.value = JSON.stringify(cfg, null, 2);
+
+      if (!cfg || !cfg.apiKey || !navigator.onLine) {
+        updateSyncUI(navigator.onLine ? 'Local Only' : 'Offline', 'local');
+        return;
+      }
+
+      try {
+        updateSyncUI('Connecting...', 'syncing');
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        fbModules = { ...appMod, ...authMod, ...fsMod };
+        fbApp = fbModules.initializeApp(cfg, 'hydrotrack_' + Date.now());
+        fbAuth = fbModules.getAuth(fbApp);
+        fbDb = fbModules.getFirestore(fbApp);
+
+        fbModules.onAuthStateChanged(fbAuth, (user) => {
+          fbUser = user;
+          if (user) {
+            document.getElementById('authSignedOutBox').classList.add('hidden');
+            document.getElementById('authSignedInBox').classList.remove('hidden');
+            document.getElementById('userName').textContent = user.displayName || 'Google User';
+            document.getElementById('userEmail').textContent = user.email || '';
+            const av = document.getElementById('userAvatar');
+            if (user.photoURL) { av.src = user.photoURL; av.style.display = 'block'; }
+            startCloudListener(user.uid);
+          } else {
+            document.getElementById('authSignedOutBox').classList.remove('hidden');
+            document.getElementById('authSignedInBox').classList.add('hidden');
+            if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+            updateSyncUI('Local Only', 'local');
+          }
+        });
+      } catch (err) {
+        console.warn('Firebase unavailable (offline or invalid config):', err);
+        updateSyncUI('Local Only', 'local');
+      }
+    }
+
+    function getCloudDocRef(uid) {
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'hydrotrack-app';
+      return fbModules.doc(fbDb, 'artifacts', appId, 'users', uid, 'hydrotrack', 'state');
+    }
+
+    function startCloudListener(uid) {
+      if (fbUnsub) fbUnsub();
+      updateSyncUI('Syncing...', 'syncing');
+      fbUnsub = fbModules.onSnapshot(getCloudDocRef(uid), (snap) => {
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (remote && remote.payload) {
+            const parsed = JSON.parse(remote.payload);
+            if ((parsed.updatedAt || 0) > (appState.updatedAt || 0)) {
+              appState = parsed;
+              if (!appState.settings.reminders) appState.settings.reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+              saveState(true);
+              applyTheme(appState.settings.theme);
+              renderAll();
+            }
+          }
+        } else {
+          pushStateToCloud();
+        }
+        updateSyncUI('Synced ✓', 'synced');
+      }, (err) => {
+        console.warn('Cloud sync error:', err);
+        updateSyncUI('Sync Error', 'local');
+      });
+    }
+
+    async function pushStateToCloud() {
+      if (!fbUser || !fbDb || !fbModules || !navigator.onLine) return;
+      try {
+        updateSyncUI('Syncing...', 'syncing');
+        await fbModules.setDoc(getCloudDocRef(fbUser.uid), {
+          payload: JSON.stringify(appState),
+          updatedAt: appState.updatedAt
+        });
+        updateSyncUI('Synced ✓', 'synced');
+      } catch (err) {
+        console.warn('Failed to push to cloud:', err);
+        updateSyncUI('Offline Cache', 'local');
+      }
+    }
+
+    async function signInWithGoogle() {
+      if (!fbAuth || !fbModules) {
+        document.getElementById('firebaseSetupPanel').classList.remove('hidden');
+        showToast('Paste your Firebase Config first to enable Google Sign-In', '⚙️');
+        return;
+      }
+      try {
+        const provider = new fbModules.GoogleAuthProvider();
+        await fbModules.signInWithPopup(fbAuth, provider);
+        showToast('Signed in with Google!', '🎉');
+      } catch (err) {
+        showToast('Sign-in cancelled or blocked by popup blocker', '⚠️');
+      }
+    }
+
+    async function signOutGoogle() {
+      if (fbAuth && fbModules) {
+        await fbModules.signOut(fbAuth);
+        showToast('Signed out. Local data preserved.', '👋');
+      }
+    }
+
+    function manualCloudSync() {
+      pushStateToCloud();
+      showToast('Synced with cloud!', '☁️');
+    }
+
+    function toggleFirebaseSetup() {
+      document.getElementById('firebaseSetupPanel').classList.toggle('hidden');
+    }
+
+    function saveFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing fields');
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Firebase config saved! Connecting...', '☁️');
+        initFirebaseIfConfigured();
+      } catch (e) {
+        showToast('Invalid JSON. Paste the firebaseConfig object.', '⚠️');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      document.getElementById('firebaseConfigInput').value = '';
+      showToast('Firebase config cleared', '🗑️');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hydrotrack-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported!', '⬇️');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !parsed.days) throw new Error('Invalid format');
+          appState = parsed;
+          if (!appState.settings.reminders) appState.settings.reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+          saveState();
+          applyTheme(appState.settings.theme);
+          renderAll();
+          showToast('Backup imported successfully!', '✅');
+        } catch (err) {
+          showToast('Invalid HydroTrack JSON file', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 4. CALCULATIONS
+    // =========================================================================
+    function getDayStats(dateKey) {
+      const day = appState.days[dateKey] || { drinks: [], activities: [] };
+      const effectiveWater = day.drinks.reduce((sum, item) => sum + item.effectiveMl, 0);
+      const activityBonus = day.activities.reduce((sum, act) => sum + act.bonusMl, 0);
+      const baseGoal = appState.settings.baseGoal || 2500;
+      const totalGoal = baseGoal + activityBonus;
+      const remaining = Math.max(0, totalGoal - effectiveWater);
+      const percent = totalGoal > 0 ? Math.min(100, Math.round((effectiveWater / totalGoal) * 100)) : 0;
+      return { effectiveWater, activityBonus, baseGoal, totalGoal, remaining, percent };
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const stats = getDayStats(key);
+        if (stats.effectiveWater >= stats.totalGoal && stats.totalGoal > 0) {
+          streak++;
+        } else if (i === 0) {
+          continue;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // =========================================================================
+    // 5. RENDERING
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('streakCount').textContent = calculateStreak();
+      renderDashboard();
+      renderActivitiesToday();
+      renderHistoryAndTimeline();
+      renderRemindersUI();
+      renderSettingsUI();
+    }
+
+    function renderDashboard() {
+      const stats = getDayStats(getTodayKey());
+      document.getElementById('dashPercent').textContent = `${stats.percent}%`;
+      document.getElementById('dashEffective').textContent = stats.effectiveWater.toLocaleString();
+      document.getElementById('dashTotalGoal').textContent = stats.totalGoal.toLocaleString();
+      document.getElementById('dashRemainingText').textContent = stats.remaining > 0 ? `${stats.remaining.toLocaleString()} ml remaining` : '🎉 Daily Goal Achieved!';
+
+      document.getElementById('statBaseGoal').textContent = stats.baseGoal.toLocaleString();
+      document.getElementById('statActivityBonus').textContent = stats.activityBonus.toLocaleString();
+      document.getElementById('statEffective').textContent = stats.effectiveWater.toLocaleString();
+      document.getElementById('statRemaining').textContent = stats.remaining.toLocaleString();
+
+      const badge = document.getElementById('goalStatusBadge');
+      if (stats.percent >= 100) {
+        badge.textContent = 'Goal Reached 🎉';
+        badge.className = 'badge success';
+      } else if (stats.percent >= 50) {
+        badge.textContent = 'Halfway There 💧';
+        badge.className = 'badge';
+      } else {
+        badge.textContent = 'Keep Hydrating';
+        badge.className = 'badge';
+      }
+
+      const ring = document.getElementById('progressRing');
+      const circumference = 578.05;
+      ring.style.strokeDashoffset = circumference - (stats.percent / 100) * circumference;
+    }
+
+    function renderDrinksCatalog() {
+      document.getElementById('drinksGrid').innerHTML = DRINKS_CATALOG.map(drink => `
+        <button onclick="openDrinkModal('${drink.id}')" class="drink-card">
+          <div class="drink-top">
+            <span style="font-size:28px;">${drink.icon}</span>
+            <span class="drink-pct">${drink.pct}%</span>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">${drink.name}</div>
+            <div style="font-size:11px;color:var(--text-subtle);margin-top:2px;">Tap to log</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderActivityPresets() {
+      document.getElementById('activityPresetGrid').innerHTML = ACTIVITIES_CATALOG.map(act => `
+        <button type="button" onclick="selectActivityPreset('${act.id}')" class="act-pill ${act.id === selectedActivityId ? 'active' : ''}">
+          <span style="font-size:16px;">${act.icon}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${act.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderActivitiesToday() {
+      const today = getTodayData();
+      const list = document.getElementById('todayActivitiesList');
+      document.getElementById('activitiesTotalBonus').textContent = today.activities.reduce((s, a) => s + a.bonusMl, 0).toLocaleString();
+
+      if (today.activities.length === 0) {
+        list.innerHTML = `<div style="text-align:center;padding:32px 0;color:var(--text-subtle);font-size:12px;"><div style="font-size:28px;margin-bottom:6px;">🏃</div>No activities logged today.</div>`;
+        return;
+      }
+
+      list.innerHTML = today.activities.slice().reverse().map(act => `
+        <div class="log-item activity">
+          <div class="row-gap" style="gap:10px;">
+            <span style="font-size:22px;">${act.icon}</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;">${act.name}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${act.duration} min • ${act.intensityLabel} • ${act.time}</div>
+            </div>
+          </div>
+          <div class="row-gap">
+            <span style="font-size:12px;font-weight:800;" class="text-emerald">+${act.bonusMl} ml</span>
+            <button onclick="deleteActivity('${act.id}')" class="del-btn" aria-label="Delete">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistoryAndTimeline() {
+      const today = getTodayData();
+
+      // 7-Day Chart
+      const now = new Date();
+      let chartHtml = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const stats = getDayStats(key);
+        const dayLabel = i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' });
+        const barHeight = Math.max(6, Math.min(100, stats.percent));
+        chartHtml += `
+          <div class="chart-col">
+            <span style="font-size:10px;font-weight:700;color:var(--text-muted);">${stats.percent}%</span>
+            <div class="chart-bar-bg">
+              <div class="chart-bar-fill ${stats.percent >= 100 ? 'goal-met' : ''}" style="height:${barHeight}%"></div>
+            </div>
+            <span style="font-size:11px;font-weight:${i === 0 ? '800' : '600'};color:${i === 0 ? 'var(--ocean-600)' : 'var(--text-muted)'};">${dayLabel}</span>
+          </div>
+        `;
+      }
+      document.getElementById('sevenDayChart').innerHTML = chartHtml;
+
+      // Drink Breakdown
+      const breakdownEl = document.getElementById('drinkBreakdownList');
+      const totalEff = today.drinks.reduce((s, d) => s + d.effectiveMl, 0);
+      if (today.drinks.length === 0) {
+        breakdownEl.innerHTML = `<p style="font-size:12px;color:var(--text-subtle);text-align:center;padding:24px 0;">Log drinks to see your breakdown.</p>`;
+      } else {
+        const grouped = {};
+        today.drinks.forEach(d => {
+          if (!grouped[d.name]) grouped[d.name] = { icon: d.icon, effectiveMl: 0 };
+          grouped[d.name].effectiveMl += d.effectiveMl;
+        });
+        breakdownEl.innerHTML = Object.entries(grouped).sort((a, b) => b[1].effectiveMl - a[1].effectiveMl).map(([name, info]) => {
+          const share = totalEff > 0 ? Math.round((info.effectiveMl / totalEff) * 100) : 0;
+          return `
+            <div>
+              <div class="row-between" style="font-size:12px;font-weight:600;">
+                <span>${info.icon} ${name}</span>
+                <span style="color:var(--text-muted);">${info.effectiveMl} ml (${share}%)</span>
+              </div>
+              <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" style="width:${share}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Chronological Timeline
+      const combined = [
+        ...today.drinks.map(d => ({ ...d, entryType: 'drink' })),
+        ...today.activities.map(a => ({ ...a, entryType: 'activity' }))
+      ].sort((a, b) => b.timestamp - a.timestamp);
+
+      document.getElementById('timelineCount').textContent = `${combined.length} ${combined.length === 1 ? 'entry' : 'entries'}`;
+      const timelineEl = document.getElementById('timelineList');
+      if (combined.length === 0) {
+        timelineEl.innerHTML = `<p style="font-size:12px;color:var(--text-subtle);text-align:center;padding:24px 0;">Nothing logged today yet. Start by adding a glass of water!</p>`;
+        return;
+      }
+
+      timelineEl.innerHTML = combined.map(item => {
+        if (item.entryType === 'drink') {
+          return `
+            <div class="log-item">
+              <div class="row-gap" style="gap:10px;">
+                <span style="font-size:22px;">${item.icon}</span>
+                <div>
+                  <div style="font-size:13px;font-weight:700;">${item.name}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${item.rawMl} ml raw (${item.pct}% water) • ${item.time}</div>
+                </div>
+              </div>
+              <div class="row-gap">
+                <span style="font-size:12px;font-weight:800;" class="text-ocean">+${item.effectiveMl} ml</span>
+                <button onclick="deleteDrink('${item.id}')" class="del-btn" aria-label="Delete">🗑️</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="log-item activity">
+            <div class="row-gap" style="gap:10px;">
+              <span style="font-size:22px;">${item.icon}</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;">${item.name} <span style="font-size:11px;" class="text-emerald">(Activity)</span></div>
+                <div style="font-size:11px;color:var(--text-muted);">${item.duration} min • ${item.intensityLabel} • ${item.time}</div>
+              </div>
+            </div>
+            <div class="row-gap">
+              <span style="font-size:12px;font-weight:800;" class="text-emerald">Goal +${item.bonusMl} ml</span>
+              <button onclick="deleteActivity('${item.id}')" class="del-btn" aria-label="Delete">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsUI() {
+      document.getElementById('baseGoalInput').value = appState.settings.baseGoal;
+      const rem = appState.settings.reminders || DEFAULT_REMINDERS;
+      const activeSched = rem.scheduled.filter(s => s.enabled).length;
+      const intText = rem.interval.enabled ? `Every ${rem.interval.minutes}m` : 'Interval Off';
+      document.getElementById('reminderStatusText').textContent = `🔔 ${intText} • ${activeSched} Scheduled`;
+    }
+
+    // =========================================================================
+    // 5.5 DUAL REMINDER ENGINE (INTERVAL + SPECIFIC SCHEDULED TIMES)
+    // =========================================================================
+    function renderRemindersUI() {
+      const rem = appState.settings.reminders;
+      document.getElementById('soundToggle').checked = rem.soundEnabled;
+      document.getElementById('intervalEnabledToggle').checked = rem.interval.enabled;
+      document.getElementById('customIntervalInput').value = rem.interval.minutes;
+      document.getElementById('activeStartInput').value = rem.interval.start;
+      document.getElementById('activeEndInput').value = rem.interval.end;
+      document.getElementById('intervalWindowHint').textContent = `Active between ${rem.interval.start} – ${rem.interval.end}`;
+
+      const presets = [30, 45, 60, 90, 120];
+      document.querySelectorAll('.int-btn').forEach(btn => {
+        const val = btn.getAttribute('data-int');
+        const isMatch = val === 'custom' ? !presets.includes(rem.interval.minutes) : Number(val) === rem.interval.minutes;
+        btn.className = isMatch ? 'btn btn-primary int-btn' : 'btn btn-muted int-btn';
+      });
+
+      // Notification permission status
+      const badge = document.getElementById('notifStatusBadge');
+      const enableBtn = document.getElementById('enableNotifBtn');
+      if (!('Notification' in window)) {
+        badge.textContent = 'Notifications: Unsupported';
+        enableBtn.classList.add('hidden');
+      } else if (Notification.permission === 'granted') {
+        badge.textContent = 'Notifications: Enabled ✓';
+        badge.className = 'badge success';
+        enableBtn.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        badge.textContent = 'Notifications: Blocked';
+        enableBtn.classList.add('hidden');
+      } else {
+        badge.textContent = 'Notifications: Off';
+        enableBtn.classList.remove('hidden');
+      }
+
+      // Scheduled list
+      const list = document.getElementById('scheduledRemindersList');
+      if (rem.scheduled.length === 0) {
+        list.innerHTML = `<p style="text-align:center;padding:20px 0;font-size:12px;color:var(--text-subtle);">No specific time alarms added yet.</p>`;
+      } else {
+        const sorted = rem.scheduled.slice().sort((a, b) => a.time.localeCompare(b.time));
+        list.innerHTML = sorted.map(item => `
+          <div class="log-item">
+            <div>
+              <div style="font-size:14px;font-weight:800;">${item.time}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${item.label || 'Drink Water'}</div>
+            </div>
+            <div class="row-gap">
+              <label class="switch">
+                <input type="checkbox" ${item.enabled ? 'checked' : ''} onchange="toggleScheduledReminder('${item.id}', this.checked)" />
+                <span class="slider"></span>
+              </label>
+              <button onclick="deleteScheduledReminder('${item.id}')" class="del-btn" aria-label="Delete alarm">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateIntervalCountdownUI();
+    }
+
+    function isWithinActiveHours(startStr, endStr) {
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      const start = sh * 60 + sm;
+      const end = eh * 60 + em;
+      return start <= end ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
+    }
+
+    function toggleIntervalReminder(enabled) {
+      appState.settings.reminders.interval.enabled = enabled;
+      nextIntervalTs = enabled ? Date.now() + appState.settings.reminders.interval.minutes * 60000 : null;
+      saveState(); renderRemindersUI(); renderSettingsUI();
+      showToast(enabled ? 'Interval reminders enabled' : 'Interval reminders paused', '⏱️');
+    }
+
+    function setIntervalMinutes(mins) {
+      const valid = Math.max(5, Math.min(480, Number(mins) || 60));
+      appState.settings.reminders.interval.minutes = valid;
+      if (appState.settings.reminders.interval.enabled) {
+        nextIntervalTs = Date.now() + valid * 60000;
+      }
+      saveState(); renderRemindersUI(); renderSettingsUI();
+    }
+
+    function focusCustomInterval() {
+      document.getElementById('customIntervalInput').focus();
+    }
+
+    function updateActiveHours() {
+      appState.settings.reminders.interval.start = document.getElementById('activeStartInput').value || '07:00';
+      appState.settings.reminders.interval.end = document.getElementById('activeEndInput').value || '22:00';
+      saveState(); renderRemindersUI();
+    }
+
+    function toggleReminderSound(enabled) {
+      appState.settings.reminders.soundEnabled = enabled;
+      saveState();
+    }
+
+    function addScheduledReminder() {
+      const time = document.getElementById('schedTimeInput').value;
+      const label = document.getElementById('schedLabelInput').value.trim() || 'Hydration Reminder';
+      if (!time) { showToast('Pick a time first', '⚠️'); return; }
+      appState.settings.reminders.scheduled.push({
+        id: 'sch_' + Date.now(), time, label, enabled: true
+      });
+      document.getElementById('schedLabelInput').value = '';
+      saveState(); renderRemindersUI(); renderSettingsUI();
+      showToast(`Alarm added for ${time}`, '⏰');
+    }
+
+    function toggleScheduledReminder(id, enabled) {
+      const item = appState.settings.reminders.scheduled.find(s => s.id === id);
+      if (item) { item.enabled = enabled; saveState(); renderSettingsUI(); }
+    }
+
+    function deleteScheduledReminder(id) {
+      appState.settings.reminders.scheduled = appState.settings.reminders.scheduled.filter(s => s.id !== id);
+      saveState(); renderRemindersUI(); renderSettingsUI();
+      showToast('Scheduled alarm removed', '🗑️');
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      renderRemindersUI();
+      showToast(perm === 'granted' ? 'Browser notifications enabled!' : 'Notifications not granted', '🔔');
+    }
+
+    function updateIntervalCountdownUI() {
+      const el = document.getElementById('nextIntervalCountdown');
+      const rem = appState.settings.reminders.interval;
+      if (!rem.enabled) { el.textContent = 'Paused'; return; }
+      if (!isWithinActiveHours(rem.start, rem.end)) { el.textContent = 'Sleeping 🌙'; return; }
+      if (!nextIntervalTs) nextIntervalTs = Date.now() + rem.minutes * 60000;
+      const diffSec = Math.max(0, Math.floor((nextIntervalTs - Date.now()) / 1000));
+      const m = Math.floor(diffSec / 60);
+      const s = diffSec % 60;
+      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startReminderTickLoop() {
+      const rem = appState.settings.reminders;
+      if (rem.interval.enabled && !nextIntervalTs) {
+        nextIntervalTs = Date.now() + rem.interval.minutes * 60000;
+      }
+      setInterval(() => {
+        const now = new Date();
+        const r = appState.settings.reminders;
+
+        // 1. Check Snooze
+        if (snoozeUntilTs && Date.now() >= snoozeUntilTs) {
+          snoozeUntilTs = null;
+          triggerReminderAlert('Snoozed Reminder', 'Time to drink your glass of water!');
+        }
+
+        // 2. Check Interval Reminder
+        if (r.interval.enabled && isWithinActiveHours(r.interval.start, r.interval.end)) {
+          if (!nextIntervalTs) nextIntervalTs = Date.now() + r.interval.minutes * 60000;
+          if (Date.now() >= nextIntervalTs) {
+            nextIntervalTs = Date.now() + r.interval.minutes * 60000;
+            triggerReminderAlert('Interval Hydration Alert', `It's been ${r.interval.minutes} minutes — grab a glass of water!`);
+          }
+        }
+        updateIntervalCountdownUI();
+
+        // 3. Check Specific Scheduled Times
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const todayKey = getTodayKey();
+        r.scheduled.forEach(item => {
+          if (item.enabled && item.time === hhmm) {
+            const fireKey = `${todayKey}_${item.id}_${hhmm}`;
+            if (!firedScheduleKeys[fireKey]) {
+              firedScheduleKeys[fireKey] = true;
+              triggerReminderAlert(`⏰ ${item.time} — ${item.label || 'Time to Hydrate!'}`, 'Your scheduled water reminder is due.');
+            }
+          }
+        });
+      }, 1000);
+    }
+
+    function snoozeReminder(mins) {
+      dismissReminder();
+      snoozeUntilTs = Date.now() + mins * 60000;
+      showToast(`Snoozed for ${mins} minutes`, '😴');
+    }
+
+    // =========================================================================
+    // 6. USER ACTIONS
+    // =========================================================================
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function quickAddWater(ml) {
+      getTodayData().drinks.push({
+        id: 'drk_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name: 'Plain Water', icon: '💧', pct: 100, rawMl: ml, effectiveMl: ml,
+        time: formatTimeNow(), timestamp: Date.now()
+      });
+      saveState();
+      renderAll();
+      showToast(`Added +${ml} ml Plain Water`, '💧');
+    }
+
+    function openDrinkModal(drinkId) {
+      const drink = DRINKS_CATALOG.find(d => d.id === drinkId);
+      if (!drink) return;
+      selectedDrinkForModal = drink;
+      document.getElementById('modalDrinkIcon').textContent = drink.icon;
+      document.getElementById('modalDrinkName').textContent = drink.name;
+      document.getElementById('modalDrinkPct').textContent = drink.pct;
+      document.getElementById('modalCustomAmount').value = 250;
+      updateDrinkModalPreview();
+      document.getElementById('drinkModal').classList.add('open');
+    }
+    function closeDrinkModal() { document.getElementById('drinkModal').classList.remove('open'); }
+    function selectServingSize(ml) { document.getElementById('modalCustomAmount').value = ml; updateDrinkModalPreview(); }
+    function updateDrinkModalPreview() {
+      if (!selectedDrinkForModal) return;
+      const raw = Math.max(0, Number(document.getElementById('modalCustomAmount').value) || 0);
+      document.getElementById('modalEffectivePreview').textContent = Math.round(raw * (selectedDrinkForModal.pct / 100));
+    }
+    function confirmLogDrink() {
+      if (!selectedDrinkForModal) return;
+      const raw = Math.max(1, Number(document.getElementById('modalCustomAmount').value) || 0);
+      const effective = Math.round(raw * (selectedDrinkForModal.pct / 100));
+      getTodayData().drinks.push({
+        id: 'drk_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name: selectedDrinkForModal.name, icon: selectedDrinkForModal.icon, pct: selectedDrinkForModal.pct,
+        rawMl: raw, effectiveMl: effective, time: formatTimeNow(), timestamp: Date.now()
+      });
+      saveState(); closeDrinkModal(); renderAll();
+      showToast(`Logged ${selectedDrinkForModal.name} (+${effective} ml)`, selectedDrinkForModal.icon);
+    }
+
+    function openCustomDrinkModal() {
+      document.getElementById('customDrinkName').value = '';
+      document.getElementById('customDrinkPct').value = 90;
+      document.getElementById('customDrinkAmt').value = 250;
+      updateCustomDrinkPreview();
+      document.getElementById('customDrinkModal').classList.add('open');
+    }
+    function closeCustomDrinkModal() { document.getElementById('customDrinkModal').classList.remove('open'); }
+    function updateCustomDrinkPreview() {
+      const pct = Math.min(100, Math.max(1, Number(document.getElementById('customDrinkPct').value) || 0));
+      const amt = Math.max(0, Number(document.getElementById('customDrinkAmt').value) || 0);
+      document.getElementById('customDrinkEffective').textContent = Math.round(amt * (pct / 100));
+    }
+    function confirmLogCustomDrink() {
+      const name = document.getElementById('customDrinkName').value.trim() || 'Custom Drink';
+      const pct = Math.min(100, Math.max(1, Number(document.getElementById('customDrinkPct').value) || 90));
+      const raw = Math.max(1, Number(document.getElementById('customDrinkAmt').value) || 250);
+      const effective = Math.round(raw * (pct / 100));
+      getTodayData().drinks.push({
+        id: 'drk_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name, icon: '🧃', pct, rawMl: raw, effectiveMl: effective, time: formatTimeNow(), timestamp: Date.now()
+      });
+      saveState(); closeCustomDrinkModal(); renderAll();
+      showToast(`Logged ${name} (+${effective} ml)`, '🧃');
+    }
+
+    function deleteDrink(id) {
+      const today = getTodayData();
+      today.drinks = today.drinks.filter(d => d.id !== id);
+      saveState(); renderAll(); showToast('Drink entry removed', '🗑️');
+    }
+
+    function selectActivityPreset(id) {
+      selectedActivityId = id;
+      renderActivityPresets();
+      document.getElementById('customActivityNameWrap').classList.toggle('hidden', id !== 'custom');
+    }
+    function setActivityIntensity(level) {
+      selectedIntensity = level;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-intensity') === level));
+      updateActivityPreview();
+    }
+    function updateActivityPreview() {
+      const duration = Math.max(1, Number(document.getElementById('activityDuration').value) || 0);
+      const rate = INTENSITY_RATES[selectedIntensity];
+      document.getElementById('activityBonusPreview').textContent = duration * rate.mlPerMin;
+      document.getElementById('activityFormulaHint').textContent = `${duration} min × ${rate.mlPerMin} ml/min (${rate.label})`;
+    }
+    function logActivity() {
+      const preset = ACTIVITIES_CATALOG.find(a => a.id === selectedActivityId) || ACTIVITIES_CATALOG[0];
+      const name = selectedActivityId === 'custom' ? (document.getElementById('customActivityName').value.trim() || 'Custom Activity') : preset.name;
+      const duration = Math.max(1, Number(document.getElementById('activityDuration').value) || 30);
+      const rate = INTENSITY_RATES[selectedIntensity];
+      const bonusMl = duration * rate.mlPerMin;
+      getTodayData().activities.push({
+        id: 'act_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name, icon: preset.icon, duration, intensityLabel: rate.label, bonusMl,
+        time: formatTimeNow(), timestamp: Date.now()
+      });
+      saveState(); renderAll(); showToast(`${name} logged! Goal +${bonusMl} ml`, preset.icon);
+    }
+    function deleteActivity(id) {
+      const today = getTodayData();
+      today.activities = today.activities.filter(a => a.id !== id);
+      saveState(); renderAll(); showToast('Activity removed', '🗑️');
+    }
+
+    function calculateGoalFromWeight() {
+      const weight = Number(document.getElementById('weightInput').value);
+      if (!weight || weight < 20 || weight > 250) { showToast('Enter a valid weight (20–250 kg)', '⚠️'); return; }
+      const recommended = Math.round((weight * 35) / 50) * 50;
+      appState.settings.baseGoal = recommended;
+      saveState(); renderAll(); showToast(`Base goal updated to ${recommended} ml`, '🎯');
+    }
+    function saveBaseGoal() {
+      const val = Number(document.getElementById('baseGoalInput').value);
+      if (!val || val < 500) { showToast('Enter at least 500 ml', '⚠️'); return; }
+      appState.settings.baseGoal = val;
+      saveState(); renderAll(); showToast(`Base goal saved: ${val} ml`, '✅');
+    }
+
+    function triggerReminderAlert(title = 'Time to Hydrate!', sub = 'Take a few sips of water to stay on track.') {
+      document.getElementById('reminderBannerTitle').textContent = title;
+      document.getElementById('reminderBannerSub').textContent = sub;
+      document.getElementById('reminderBanner').classList.add('open');
+      if (appState.settings.reminders?.soundEnabled) playGentleChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body: sub }); } catch (e) {}
+      }
+    }
+    function dismissReminder() { document.getElementById('reminderBanner').classList.remove('open'); }
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function openResetModal() { document.getElementById('resetModal').classList.add('open'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); }
+    function confirmResetToday() {
+      appState.days[getTodayKey()] = { drinks: [], activities: [] };
+      saveState(); closeResetModal(); renderAll();
+      showToast("Today's logs have been reset", '🔄');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === `tab-${tabName}`));
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(appState.settings.theme);
+      saveState();
+    }
+
+    let toastTimeout = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme(appState.settings.theme);
+      registerServiceWorker();
+      updateNetworkStatus();
+      renderDrinksCatalog();
+      renderActivityPresets();
+      setActivityIntensity('moderate');
+      renderAll();
+      startReminderTickLoop();
+      initFirebaseIfConfigured();
+    });
+  </script>
+</body>
+</html>
